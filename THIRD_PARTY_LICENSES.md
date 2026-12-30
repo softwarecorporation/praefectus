@@ -1,6 +1,6 @@
 # Third-party license inventory
 
-Generated from `cargo metadata --locked --all-features --format-version 1` on 2026-12-18. This inventory includes every non-workspace package in the locked resolved graph, including target-specific and development packages. Each package retains its original notices and license text.
+Generated from `cargo metadata --locked --all-features --format-version 1` on 2026-12-30. This inventory includes every non-workspace package in the locked resolved graph, including target-specific and development packages. Each package retains its original notices and license text.
 
 - `accessibility-sys` 0.2.0 — MIT / Apache-2.0
 - `adler2` 2.0.1 — 0BSD OR MIT OR Apache-2.0
@@ -101,7 +101,7 @@ Generated from `cargo metadata --locked --all-features --format-version 1` on 20
 - `jobserver` 0.1.35 — MIT OR Apache-2.0
 - `js-sys` 0.3.103 — MIT OR Apache-2.0
 - `lazy_static` 1.5.1 — MIT OR Apache-2.0
-- `libc` 0.2.188 — MIT OR Apache-2.0
+- `libc` 0.2.192 — MIT OR Apache-2.0
 - `linux-raw-sys` 0.12.1 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 - `lock_api` 0.4.14 — MIT OR Apache-2.0
 - `log` 0.4.33 — MIT OR Apache-2.0
@@ -225,11 +225,13 @@ Generated from `cargo metadata --locked --all-features --format-version 1` on 20
 - `windows-implement` 0.60.2 — MIT OR Apache-2.0
 - `windows-interface` 0.59.3 — MIT OR Apache-2.0
 - `windows-link` 0.2.1 — MIT OR Apache-2.0
+- `windows-link` 0.101.0 — MIT OR Apache-2.0
 - `windows-numerics` 0.3.1 — MIT OR Apache-2.0
 - `windows-result` 0.4.1 — MIT OR Apache-2.0
 - `windows-strings` 0.5.1 — MIT OR Apache-2.0
 - `windows-sys` 0.52.0 — MIT OR Apache-2.0
 - `windows-sys` 0.61.2 — MIT OR Apache-2.0
+- `windows-sys` 0.101.0 — MIT OR Apache-2.0
 - `windows-targets` 0.52.6 — MIT OR Apache-2.0
 - `windows-threading` 0.2.1 — MIT OR Apache-2.0
 - `windows_aarch64_gnullvm` 0.52.6 — MIT OR Apache-2.0
@@ -245,13 +247,14 @@ Generated from `cargo metadata --locked --all-features --format-version 1` on 20
 - `x11rb` 0.14.0 — MIT OR Apache-2.0
 - `x11rb-protocol` 0.14.0 — MIT OR Apache-2.0
 - `x25519-dalek` 3.0.0 — BSD-3-Clause
-- `zbus` 6.1.0 — MIT
-- `zbus_macros` 6.1.0 — MIT
-- `zbus_utils` 6.0.0 — MIT
-- `zcheapstr` 1.1.0 — MIT
+- `zbus` 6.11.0 — MIT
+- `zbus_macros` 6.11.0 — MIT
+- `zbus_utils` 6.2.1 — MIT
+- `zcheapstr` 1.4.0 — MIT
 - `zerocopy` 0.8.63 — BSD-2-Clause OR Apache-2.0 OR MIT
 - `zerocopy-derive` 0.8.63 — BSD-2-Clause OR Apache-2.0 OR MIT
 - `zeroize` 1.9.0 — Apache-2.0 OR MIT
 - `zlib-rs` 0.6.8 — Zlib
 - `zmij` 1.0.23 — MIT
-- `zruntime` 0.2.1 — MIT
+- `zocket` 0.3.0 — MIT
+- `zruntime` 0.3.1 — MIT

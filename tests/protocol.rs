@@ -503,6 +503,111 @@ fn terminal_replay_does_not_dispatch_twice() {
 }
 
 #[test]
+fn batch_continues_verified_steps_and_replays_without_dispatch() {
+    let directory = tempfile::tempdir().expect("temp directory");
+    let executor = MockExecutor::new();
+    let engine = Engine::new(executor.clone(), ledger_path(&directory), authority());
+    let mut second = request("batch-second");
+    second.verification = VerificationPolicy::TargetState {
+        expected: serde_json::json!({ "count": 3 }),
+    };
+    sign_request(&mut second);
+    let requests = [request("batch-first"), second];
+    let cancellation = CancellationToken::default();
+    let results = engine.execute_batch(&requests, &cancellation);
+    assert_eq!(results.len(), 2);
+    for result in &results {
+        assert!(matches!(
+            terminal(result.as_ref().expect("batch execution")),
+            Terminal::Succeeded { receipt } if receipt.effect == Effect::Verified
+        ));
+    }
+    assert_eq!(executor.dispatches.load(Ordering::SeqCst), 2);
+
+    let replay = engine.execute_batch(&requests, &cancellation);
+    assert_eq!(replay.len(), 2);
+    for (original, replayed) in results.iter().zip(&replay) {
+        let replayed = replayed.as_ref().expect("batch replay");
+        assert_eq!(replayed.acknowledgements.len(), 1);
+        assert!(replayed.acknowledgements[0].replayed);
+        assert_eq!(
+            serde_json::to_value(terminal(original.as_ref().unwrap())).unwrap(),
+            serde_json::to_value(terminal(replayed)).unwrap()
+        );
+    }
+    assert_eq!(executor.dispatches.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn batch_stops_after_unverified_success_without_attempting_later_steps() {
+    let directory = tempfile::tempdir().expect("temp directory");
+    let executor = MockExecutor::new();
+    let engine = Engine::new(executor.clone(), ledger_path(&directory), authority());
+    let mut first = request("batch-unverified");
+    first.verification = VerificationPolicy::None;
+    sign_request(&mut first);
+    let results = engine.execute_batch(
+        &[first, request("batch-skipped")],
+        &CancellationToken::default(),
+    );
+    assert_eq!(results.len(), 1);
+    assert!(matches!(
+        terminal(results[0].as_ref().expect("unverified result")),
+        Terminal::Succeeded { receipt } if receipt.effect == Effect::ExecutedUnverified
+    ));
+    assert_eq!(executor.dispatches.load(Ordering::SeqCst), 1);
+    assert!(engine.status("batch-skipped").unwrap().is_none());
+}
+
+#[test]
+fn batch_preserves_error_and_does_not_dispatch_later_requests() {
+    let directory = tempfile::tempdir().expect("temp directory");
+    let executor = MockExecutor::new();
+    let engine = Engine::new(executor.clone(), ledger_path(&directory), authority());
+    let mut first = request("batch-denied");
+    first.authority.signature = "00".repeat(64);
+    let results = engine.execute_batch(
+        &[first, request("batch-skipped")],
+        &CancellationToken::default(),
+    );
+    assert_eq!(results.len(), 1);
+    assert!(matches!(&results[0], Err(ProtocolError::AuthorityDenied)));
+    assert_eq!(executor.dispatches.load(Ordering::SeqCst), 0);
+    assert!(engine.status("batch-skipped").unwrap().is_none());
+}
+
+#[test]
+fn batch_stops_on_unknown_outcome_and_cancelled_before_effect() {
+    for cancelled in [false, true] {
+        let directory = tempfile::tempdir().expect("temp directory");
+        let executor = MockExecutor::new();
+        *executor.behavior.lock().expect("behavior lock") = Behavior::Ambiguous;
+        let engine = Engine::new(executor.clone(), ledger_path(&directory), authority());
+        let cancellation = CancellationToken::default();
+        if cancelled {
+            cancellation.cancel();
+        }
+        let results = engine.execute_batch(
+            &[request("batch-first"), request("batch-skipped")],
+            &cancellation,
+        );
+        assert_eq!(results.len(), 1);
+        let outcome = terminal(results[0].as_ref().expect("batch terminal result"));
+        if cancelled {
+            assert!(matches!(outcome, Terminal::CancelledBeforeEffect));
+        } else {
+            assert!(matches!(outcome, Terminal::OutcomeUnknown { receipt, .. }
+                if receipt.effect == Effect::Unknown));
+        }
+        assert_eq!(
+            executor.dispatches.load(Ordering::SeqCst),
+            usize::from(!cancelled)
+        );
+        assert!(engine.status("batch-skipped").unwrap().is_none());
+    }
+}
+
+#[test]
 fn concurrent_engines_dispatch_an_operation_once() {
     let directory = tempfile::tempdir().expect("temp directory");
     let ledger = ledger_path(&directory);

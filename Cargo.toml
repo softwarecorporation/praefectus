@@ -73,7 +73,7 @@ libc = "0.2"
 phf = { version = "0.14.0", features = ["macros"] }
 rustix = { version = "1.1", default-features = false, features = ["net", "process", "std"] }
 x11rb = { version = "0.14", default-features = false, features = ["randr", "xtest"] }
-zbus = { version = "6.1", default-features = false, features = ["default-rt", "proxy"] }
+zbus = { version = "6.10", default-features = false, features = ["default-rt", "proxy"] }
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62.2", features = [
